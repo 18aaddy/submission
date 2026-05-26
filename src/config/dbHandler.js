@@ -1,6 +1,13 @@
 const mongoose = require("mongoose");
-const toJson = require("mongoose-jsonify");
 const connectDB = require("./db.js");
+
+let toJsonPlugin;
+const getToJsonPlugin = async () => {
+  if (toJsonPlugin) return toJsonPlugin;
+  const mod = await import('mongoose-jsonify');
+  toJsonPlugin = mod?.default ?? mod;
+  return toJsonPlugin;
+};
 
 const dbHandler = {
   connect: async () => {
@@ -39,7 +46,8 @@ const dbHandler = {
 
   // timePlugin
   timePlugin: async (schema) => {
-    schema.plugin(toJson);
+    const plugin = await getToJsonPlugin();
+    schema.plugin(plugin);
   },
   // list all plugins
   listPlugins: async () => {
